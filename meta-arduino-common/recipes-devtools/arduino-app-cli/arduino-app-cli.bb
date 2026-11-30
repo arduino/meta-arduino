@@ -57,6 +57,11 @@ GROUPADD_PARAM:${PN} = "--system arduino"
 
 GO_INSTALL = "${GO} build -trimpath -tags immutableos -o arduino-app-cli ./cmd/arduino-app-cli/main.go"
 
+# The go-cross wrapper forces the target GOOS/GOARCH, so host-side helpers
+# must be run with the native toolchain.
+DEPENDS += "go-native"
+HOST_GO_RUN = "GOOS=${BUILD_GOOS} GOARCH=${BUILD_GOARCH} GOARM= GOROOT=${STAGING_LIBDIR_NATIVE}/go GOTOOLDIR= ${STAGING_BINDIR_NATIVE}/go run"
+
 # This recipe has no vendor/ dir, so go build fetches missing modules from
 # GOPROXY live during do_compile; allow network access for that task since
 # bitbake blocks it by default.
@@ -75,12 +80,9 @@ do_compile() {
     export CGO_ENABLED=0
     ${GO_INSTALL}
 
-    # go run executes the scripts on the build host, so build them for it
-    GOOS=${BUILD_GOOS} GOARCH=${BUILD_GOARCH} GOARM= \
-        ${GO} run ./scripts/download-runner-assets.go ${ASSETS_DIR}
+    ${HOST_GO_RUN} ./scripts/download-runner-assets.go ${ASSETS_DIR}
     # download-examples extracts into <dest>/examples
-    GOOS=${BUILD_GOOS} GOARCH=${BUILD_GOARCH} GOARM= \
-        ${GO} run ./scripts/download-examples.go ${WORKDIR}
+    ${HOST_GO_RUN} ./scripts/download-examples.go ${WORKDIR}
 }
 
 do_install() {
