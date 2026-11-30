@@ -7,8 +7,8 @@ header:
 overrides:
   repos:
     meta-qcom:
-      commit: b0eaab97bbf4290a37441df0e8f9b7b13d0131e4
+      commit: 6b6cf369e1f6fa248f326d13c7ba20d8272056eb
     meta-qcom-distro:
-      commit: 55613950e7b082dd306481b6769761282296bfcf
+      commit: 84d51bba5161dfa7742ac93896a5773a8e9160a8
     meta-qcom-arduino:
-      commit: 88865373932d9f7178917017b4c513f2194381ed
+      commit: 38337af096dd9fc6ac3b407d007593aaabff65cf
