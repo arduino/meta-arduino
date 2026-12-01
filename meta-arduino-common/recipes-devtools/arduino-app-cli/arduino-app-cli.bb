@@ -8,7 +8,7 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/GPL-3.0-or-later;md5=1c76c4cc35
 PV = "0.14.1"
 
 SRC_URI = "git://github.com/arduino/arduino-app-cli.git;nobranch=1;protocol=https"
-SRCREV = "d08ad947dc9363f7fa0b56403eb9817a81100b78"
+SRCREV = "b037abebd1585261303cd605e102a57d52bd7c3e"
 
 inherit go useradd systemd
 
