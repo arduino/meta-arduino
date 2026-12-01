@@ -126,20 +126,22 @@ runs:
           IMAGE_TYPE="core-image-base"
           case "${INPUTS_DISTRO_NAME}" in
             "qcom-distro"*)
-              IMAGE_TYPE="qcom-multimedia-image"
+              IMAGE_TYPE="arduino-full-image"
               echo "AUTO_LOGIN_PASSWORD_PROMPT=Password" >> "${VARS_OUT_PATH}/gh-variables.ini"
               echo "AUTO_LOGIN_PASSWORD=oelinux123" >> "${VARS_OUT_PATH}/gh-variables.ini"
               ;;
           esac
 
           RESULT_JSON='{"target": []}'
+          declare -A machine_of=( [uno-q]=imola [ventuno-q]=monza )
           for machine in ${INPUTS_MACHINES//,/ }; do
+            target="${machine_of[${machine}]:-${machine}}"
             echo "Rendering test job templates for ${machine}"
             cp "${VARS_OUT_PATH}/gh-variables.ini" "${VARS_OUT_PATH}/${machine}.ini"
-            echo "IMAGE_FILE_NAME=${IMAGE_TYPE}-${machine}.rootfs.qcomflash.tar.gz" >> "${VARS_OUT_PATH}/${machine}.ini"
+            echo "IMAGE_FILE_NAME=${IMAGE_TYPE}-${target}.rootfs.qcomflash.tar.gz" >> "${VARS_OUT_PATH}/${machine}.ini"
             echo "DEVICE_TYPE=${machine}" >> "${VARS_OUT_PATH}/${machine}.ini"
             export BUILD_URL=""
-            export BUILD_URL_FILE="$GITHUB_WORKSPACE/build-urls/build-url_${machine}_${INPUTS_DISTRO_NAME}"
+            export BUILD_URL_FILE="$GITHUB_WORKSPACE/build-urls/build-url_${target}_${INPUTS_DISTRO_NAME}"
             if [ "${machine}" = "dragonboard-410c" ]; then
               export BUILD_URL_FILE="$GITHUB_WORKSPACE/build-urls/build-url_qcom-armv8a_${INPUTS_DISTRO_NAME}"
             fi
@@ -158,7 +160,7 @@ runs:
             echo "BUILD_DOWNLOAD_URL=${BUILD_URL}/" >> "${VARS_OUT_PATH}/${machine}.ini"
             echo "BUILD_URL=${BUILD_URL}" >> "${VARS_OUT_PATH}/${machine}.ini"
 
-            echo "ROOTFS_URL=${BUILD_URL}/${INPUTS_DISTRO_NAME}/${machine}/${IMAGE_TYPE}-${machine}.rootfs.qcomflash.tar.gz" >> "${VARS_OUT_PATH}/${machine}.ini"
+            echo "ROOTFS_URL=${BUILD_URL}/${INPUTS_DISTRO_NAME}/${target}/${IMAGE_TYPE}-${target}.rootfs.qcomflash.tar.gz" >> "${VARS_OUT_PATH}/${machine}.ini"
 
             if [ "${machine}" = "dragonboard-410c" ]; then
                 echo "ROOTFS_IMG_FILE=${IMAGE_TYPE}-qcom-armv8a.rootfs.ext4" >> "${VARS_OUT_PATH}/${machine}.ini"
