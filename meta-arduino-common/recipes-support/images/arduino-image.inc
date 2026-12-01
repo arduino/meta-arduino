@@ -63,7 +63,7 @@ ARDUINO-GID = "1001"
 EXTRA_USERS_PARAMS += " \
     groupadd -r gpio; \
     groupadd -g ${ARDUINO-GID} ${ARDUINO-USER}; \
-    useradd -u ${ARDUINO-UID} -g ${ARDUINO-GID} -p '' -G audio,sudo,users,plugdev,gpio -d /home/${ARDUINO-USER} -r -s /bin/bash ${ARDUINO-USER}; \
+    useradd -u ${ARDUINO-UID} -g ${ARDUINO-GID} -p '' -G audio,sudo,users,plugdev,gpio,dialout,video,input,render,adm -d /home/${ARDUINO-USER} -r -s /bin/bash ${ARDUINO-USER}; \
     ${@bb.utils.contains('IMAGE_FEATURES', 'enable-adbd', 'usermod -a -G ${ARDUINO-USER} adb;', '', d)} \
 "
 
