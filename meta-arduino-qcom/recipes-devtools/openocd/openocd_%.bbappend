@@ -11,8 +11,6 @@ SRC_URI:imola = " \
     file://bin/arduino-debug.sh \
     file://bin/arduino-flash.sh \
     file://bin/arduino-reset.sh \
-    file://share/openocd/scripts/mem_helper.tcl \
-    file://share/openocd/scripts/target/swj-dp.tcl \
 "
 
 # monza: build from the facchinm fork (h5 branch), which adds the STM32H5 target
@@ -54,14 +52,6 @@ do_install:append:imola() {
     install -m 0755 ${UNPACKDIR}/bin/arduino-debug.sh    ${D}${OPENOCD_INSTALL_DIR}/bin/
     install -m 0755 ${UNPACKDIR}/bin/arduino-flash.sh    ${D}${OPENOCD_INSTALL_DIR}/bin/
     install -m 0755 ${UNPACKDIR}/bin/arduino-reset.sh    ${D}${OPENOCD_INSTALL_DIR}/bin/
-
-    # Install custom TCL scripts directly under OPENOCD_INSTALL_DIR so openocd
-    # can find them via "-s ${INSTALL_PATH}" (i.e. -s /opt/openocd)
-    install -d ${D}${OPENOCD_INSTALL_DIR}/target
-    install -m 0644 ${UNPACKDIR}/share/openocd/scripts/mem_helper.tcl \
-        ${D}${OPENOCD_INSTALL_DIR}/
-    install -m 0644 ${UNPACKDIR}/share/openocd/scripts/target/swj-dp.tcl \
-        ${D}${OPENOCD_INSTALL_DIR}/target/
 
     # Symlink the openocd binary into /opt/openocd/bin so the scripts work
     ln -sf ${bindir}/openocd ${D}${OPENOCD_INSTALL_DIR}/bin/openocd
