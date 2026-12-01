@@ -58,10 +58,12 @@ ARDUINO-USER = "arduino"
 ARDUINO-UID = "1001"
 ARDUINO-GID = "1001"
 
-# Create arduino user and add to groups
+# Create arduino user and add to groups. libgpiod's 90-gpio.rules hands
+# /dev/gpiochip* to the gpio group, which therefore has to exist.
 EXTRA_USERS_PARAMS += " \
+    groupadd -r gpio; \
     groupadd -g ${ARDUINO-GID} ${ARDUINO-USER}; \
-    useradd -u ${ARDUINO-UID} -g ${ARDUINO-GID} -p '' -G audio,sudo,users,plugdev -d /home/${ARDUINO-USER} -r -s /bin/bash ${ARDUINO-USER}; \
+    useradd -u ${ARDUINO-UID} -g ${ARDUINO-GID} -p '' -G audio,sudo,users,plugdev,gpio -d /home/${ARDUINO-USER} -r -s /bin/bash ${ARDUINO-USER}; \
 "
 
 # Create home directory for arduino user and set permissions
