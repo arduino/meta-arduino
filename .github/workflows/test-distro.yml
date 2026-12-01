@@ -85,7 +85,7 @@ jobs:
 
       - name: Run lava-test-plans
         id: lava-test-plans
-        uses: qualcomm-linux/meta-qcom/.github/actions/lava-test-plans@master
+        uses: arduino/meta-arduino/.github/actions/lava-test-plans@063a40e57142a80f81d27ebe4ee8b5fdefcd4008
         with:
           machines: ${{ inputs.devices }}
           distro_name: ${{ inputs.distro_name }}${{ inputs.distro_suffix }}
@@ -213,7 +213,7 @@ jobs:
 
       - name: Run lava-test-plans
         id: lava-test-plans
-        uses: qualcomm-linux/meta-qcom/.github/actions/lava-test-plans@master
+        uses: arduino/meta-arduino/.github/actions/lava-test-plans@063a40e57142a80f81d27ebe4ee8b5fdefcd4008
         with:
           machines: ${{ steps.determine-device-list.outputs.PREMERGE_DEVICE_LIST }}
           distro_name: ${{ inputs.distro_name }}${{ inputs.distro_suffix }}
