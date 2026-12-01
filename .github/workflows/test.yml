@@ -18,8 +18,7 @@ jobs:
       actions: read
       checks: write
       pull-requests: write
-    # Pinned to the same meta-qcom-arduino commit as meta-arduino-qcom/ci/*.lock.yml,
-    # so the test plan matches the layer revision the image was built from.
+    # Our copy of meta-qcom-arduino's test-distro.yml, pinned by commit.
     uses: arduino/meta-arduino/.github/workflows/test-distro.yml@0cf7beee2b5533b8354ffad474e6e90d5c298eab
     secrets:
       LAVATOKEN: ${{ secrets.LAVATOKEN }}
