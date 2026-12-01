@@ -43,6 +43,11 @@ CORE_IMAGE_EXTRA_INSTALL += " \
     packagegroup-arduino-bringup-extra \
 "
 
+# gpio group and udev permissions on /dev/gpiochipN
+CORE_IMAGE_EXTRA_INSTALL += " \
+    arduino-gpio-group \
+"
+
 # Privilege escalation and user administration
 CORE_IMAGE_EXTRA_INSTALL += " \
     sudo \
@@ -60,7 +65,7 @@ EXTRA_USERS_PARAMS = "usermod -p '' root;"
 EXTRA_USERS_PARAMS += " \
     groupadd -f arduino; \
     useradd -m -g arduino -p '' -G audio,sudo,users,plugdev -d /home/arduino -s /bin/bash arduino; \
-    usermod -aG adm,dialout,video,render,input arduino; \
+    usermod -aG adm,dialout,video,render,input,gpio arduino; \
 "
 
 fakeroot add_custom_sudoers () {
