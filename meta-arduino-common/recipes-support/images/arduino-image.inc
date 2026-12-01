@@ -70,4 +70,11 @@ fakeroot add_custom_sudoers () {
     chmod 0440 ${IMAGE_ROOTFS}${sysconfdir}/sudoers.d/sudo-group
 }
 
-IMAGE_PREPROCESS_COMMAND += "add_custom_sudoers"
+# Default arduino-cli data directory for login shells of the arduino user
+add_arduino_cli_env () {
+    install -d -m 0755 ${IMAGE_ROOTFS}${sysconfdir}/profile.d
+    printf 'export ARDUINO_CLI_DATA_DIR=/var/lib/arduino-cli/.arduino15\n' > ${IMAGE_ROOTFS}${sysconfdir}/profile.d/arduino-cli.sh
+    chmod 0644 ${IMAGE_ROOTFS}${sysconfdir}/profile.d/arduino-cli.sh
+}
+
+IMAGE_PREPROCESS_COMMAND += "add_custom_sudoers add_arduino_cli_env"

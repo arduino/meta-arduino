@@ -39,7 +39,13 @@ go_do_compile() {
     ${GO_INSTALL}
 }
 
+ARDUINO_CLI_DATA_DIR = "/var/lib/arduino-cli/.arduino15"
+
 do_install() {
     install -d ${D}${bindir}
     install -m 0755 ${S}/arduino-cli ${D}${bindir}/arduino-cli
+
+    install -d ${D}${ARDUINO_CLI_DATA_DIR}
 }
+
+FILES:${PN} += "${ARDUINO_CLI_DATA_DIR}"
