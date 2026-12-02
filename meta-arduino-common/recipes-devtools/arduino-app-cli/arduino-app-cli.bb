@@ -122,6 +122,7 @@ RDEPENDS:${PN} += " \
     arduino-router \
     arduino-cli \
     openocd \
+    remoteocd \
 "
 
 # Not strictly necessary for now
