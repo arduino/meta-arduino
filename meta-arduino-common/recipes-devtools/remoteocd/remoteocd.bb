@@ -9,7 +9,7 @@ PV = "0.1.1"
 SRC_URI = "https://downloads.arduino.cc/tools/remoteocd-${PV}-linux-arm64.tar.gz"
 SRC_URI[sha256sum] = "b810cd57831b29e8bb54a9990166956cc53e43fd0359fcc6fbe462b14c13f464"
 
-S = "${WORKDIR}/remoteocd-${PV}-linux-arm64"
+S = "${UNPACKDIR}/remoteocd-${PV}-linux-arm64"
 
 COMPATIBLE_HOST = "aarch64.*-linux"
 
