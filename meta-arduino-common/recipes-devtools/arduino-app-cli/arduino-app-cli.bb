@@ -61,6 +61,9 @@ GO_INSTALL = "${GO} build -trimpath -o arduino-app-cli ./cmd/arduino-app-cli/mai
 # go.mod requires go 1.27.3, newer than the oe-core toolchain: let go fetch
 # it from GOPROXY during do_compile (network is already enabled there).
 export GOTOOLCHAIN = "go1.27.3"
+# oe-core's go does not install $GOROOT/go.env, so GOSUMDB defaults to empty
+# and go refuses to verify the downloaded toolchain ("missing GOSUMDB").
+export GOSUMDB = "sum.golang.org"
 
 # The go-cross wrapper forces the target GOOS/GOARCH, so host-side helpers
 # must be run with the native toolchain.
