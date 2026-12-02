@@ -16,7 +16,7 @@ COMPATIBLE_HOST = "aarch64.*-linux"
 # arduino-cli creates the data directory this tool is installed into
 RDEPENDS:${PN} += "arduino-cli"
 
-REMOTEOCD_DIR = "/var/lib/arduino-cli/.arduino15/packages/arduino/tools/remoteocd/${PV}"
+REMOTEOCD_DIR = "/home/arduino/.arduino15/packages/arduino/tools/remoteocd/${PV}"
 
 do_install() {
     install -d ${D}${REMOTEOCD_DIR}

@@ -2,7 +2,7 @@
 
 ARDUINO_CLI ?= "${STAGING_BINDIR_NATIVE}/arduino-cli"
 ARDUINO_CORE ?= ""
-ARDUINO_DIRECTORIES_DATA ?= "${B}/var/lib/arduino-cli/.arduino15"
+ARDUINO_DIRECTORIES_DATA ?= "${B}/home/arduino/.arduino15"
 ARDUINO_DIRECTORIES_USER ?= "${B}/home/arduino/Arduino"
 ARDUINO_BUILD_PATH ?= "${B}/sketches-build"
 

@@ -58,6 +58,10 @@ GROUPADD_PARAM:${PN} = "-g 1001 arduino"
 
 GO_INSTALL = "${GO} build -trimpath -o arduino-app-cli ./cmd/arduino-app-cli/main.go"
 
+# go.mod requires go 1.27.3, newer than the oe-core toolchain: let go fetch
+# it from GOPROXY during do_compile (network is already enabled there).
+export GOTOOLCHAIN = "go1.27.3"
+
 # The go-cross wrapper forces the target GOOS/GOARCH, so host-side helpers
 # must be run with the native toolchain.
 DEPENDS += "go-native"
