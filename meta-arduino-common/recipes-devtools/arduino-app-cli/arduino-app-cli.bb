@@ -9,9 +9,25 @@ PV = "0.11.1"
 SRC_URI = "git://github.com/arduino/arduino-app-cli.git;nobranch=1;protocol=https"
 SRCREV = "b037abebd1585261303cd605e102a57d52bd7c3e"
 
-inherit go useradd
+inherit go useradd systemd
 
 BBCLASSEXTEND = "native"
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://arduino-app-cli.service"
+
+# Separate package for the systemd service, so the daemon can be pulled in
+# (or left out) independently of the arduino-app-cli binary/library package.
+PACKAGES =+ "${PN}-daemon"
+
+SUMMARY:${PN}-daemon = "Arduino App CLI daemon systemd service"
+RDEPENDS:${PN}-daemon = "${PN}"
+
+SYSTEMD_PACKAGES = "${PN}-daemon"
+SYSTEMD_SERVICE:${PN}-daemon = "arduino-app-cli.service"
+SYSTEMD_AUTO_ENABLE:${PN}-daemon = "enable"
+
+FILES:${PN}-daemon += "${systemd_system_unitdir}/arduino-app-cli.service"
 
 # Separate packages for the static assets and examples (downloaded at build
 # time with the upstream scripts/ helpers), so either can be installed/left out
@@ -85,6 +101,9 @@ do_install() {
 }
 
 do_install:append:class-target() {
+    install -d ${D}${systemd_system_unitdir}
+    install -m 0644 ${UNPACKDIR}/arduino-app-cli.service ${D}${systemd_system_unitdir}/
+
     install -d ${D}${ARDUINO_APP_CLI_DATA_DIR}
     cp -R --no-preserve=ownership ${ASSETS_DIR} ${D}${ARDUINO_APP_CLI_DATA_DIR}/
     cp -R --no-preserve=ownership ${EXAMPLES_DIR} ${D}${ARDUINO_APP_CLI_DATA_DIR}/
