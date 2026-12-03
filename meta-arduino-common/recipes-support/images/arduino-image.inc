@@ -73,8 +73,10 @@ CORE_IMAGE_EXTRA_INSTALL:append:imola = " udev-rules-arduino"
 
 # Create home directory for arduino user and set permissions
 create_arduino_home() {
-    mkdir -p ${IMAGE_ROOTFS}/home/${ARDUINO-USER}
-    chown ${ARDUINO-UID}:${ARDUINO-GID} ${IMAGE_ROOTFS}/home/${ARDUINO-USER}
+    mkdir -p ${IMAGE_ROOTFS}/home/${ARDUINO-USER}/.arduino15
+    chown -R ${ARDUINO-UID}:${ARDUINO-GID} ${IMAGE_ROOTFS}/home/${ARDUINO-USER}
+    # setgid so files created later in the data dir inherit the arduino group
+    chmod g+s ${IMAGE_ROOTFS}/home/${ARDUINO-USER}/.arduino15
 }
 
 ROOTFS_POSTPROCESS_COMMAND += "create_arduino_home"
