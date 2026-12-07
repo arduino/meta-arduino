@@ -137,4 +137,4 @@ RDEPENDS:${PN} += " \
 "
 
 # Not strictly necessary for now
-#RDEPENDS:${PN} += " arduino-cloud-connector"
+RDEPENDS:${PN} += " arduino-cloud-connector"

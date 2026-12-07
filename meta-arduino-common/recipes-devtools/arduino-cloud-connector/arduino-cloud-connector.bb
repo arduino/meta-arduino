@@ -18,6 +18,10 @@ SYSTEMD_AUTO_ENABLE = "enable"
 
 RDEPENDS:${PN} += "ca-certificates"
 
+# Upstream has no vendor/ dir, so go build fetches modules from GOPROXY live
+# during do_compile; allow network access since bitbake blocks it by default.
+do_compile[network] = "1"
+
 # Keep go module cache writable for rm_work cleanup.
 do_rm_work:prepend() {
     if [ -d "${WORKDIR}/build/pkg/mod" ]; then
@@ -61,6 +65,8 @@ fi
 
 # Match upstream package behavior: ensure data dir exists and is private.
 install -d /home/arduino/.local/share/arduino-cloud-connector
+# install -d creates the parents as root: hand them back to the arduino user
+chown arduino:arduino /home/arduino/.local /home/arduino/.local/share || true
 chown -R arduino:arduino /home/arduino/.local/share/arduino-cloud-connector || true
 chmod -R 700 /home/arduino/.local/share/arduino-cloud-connector
 
