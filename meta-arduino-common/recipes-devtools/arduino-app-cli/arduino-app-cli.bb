@@ -4,10 +4,10 @@ HOMEPAGE = "https://github.com/arduino/arduino-app-cli"
 LICENSE = "GPL-3.0-or-later"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/GPL-3.0-or-later;md5=1c76c4cc354acaac30ed4d5eefea7245"
 
-PV = "0.11.1"
+PV = "0.15.0~rc3+git"
 
 SRC_URI = "git://github.com/arduino/arduino-app-cli.git;nobranch=1;protocol=https"
-SRCREV = "b037abebd1585261303cd605e102a57d52bd7c3e"
+SRCREV = "c2c69229c9d61ee0ff34462386276392460e2e15"
 
 inherit go useradd systemd
 
@@ -30,8 +30,9 @@ SYSTEMD_AUTO_ENABLE:${PN}-daemon = "enable"
 FILES:${PN}-daemon += "${systemd_system_unitdir}/arduino-app-cli.service"
 
 # Separate packages for the static assets and examples (downloaded at build
-# time with the upstream scripts/ helpers), so either can be installed/left out
+# time with the upstream Taskfile), so either can be installed/left out
 # independently of the CLI binary and of each other.
+# The versions to fetch are pinned upstream in Taskfile.yml.
 PACKAGES =+ "${PN}-assets ${PN}-examples"
 
 SUMMARY:${PN}-assets = "Arduino App CLI runner assets"
@@ -69,9 +70,10 @@ export GOTOOLCHAIN = "go1.27.3"
 export GOSUMDB = "sum.golang.org"
 
 # The go-cross wrapper forces the target GOOS/GOARCH, so host-side helpers
-# must be run with the native toolchain.
+# must be run with the native toolchain. task (a go.mod tool dependency)
+# spawns "go run" itself, so the native go must also come first in PATH.
 DEPENDS += "go-native"
-HOST_GO_RUN = "GOOS=${BUILD_GOOS} GOARCH=${BUILD_GOARCH} GOARM= GOROOT=${STAGING_LIBDIR_NATIVE}/go GOTOOLDIR= ${STAGING_BINDIR_NATIVE}/go run"
+HOST_GO_TASK = "PATH=${STAGING_BINDIR_NATIVE}:$PATH GOOS=${BUILD_GOOS} GOARCH=${BUILD_GOARCH} GOARM= GOROOT=${STAGING_LIBDIR_NATIVE}/go GOTOOLDIR= ${STAGING_BINDIR_NATIVE}/go tool task"
 
 # This recipe has no vendor/ dir, so go build fetches missing modules from
 # GOPROXY live during do_compile; allow network access for that task since
@@ -100,9 +102,9 @@ go_do_compile() {
 
 # Assets and examples only ship in the target packages
 go_do_compile:append:class-target() {
-    ${HOST_GO_RUN} ./scripts/download-runner-assets.go ${ASSETS_DIR}
-    # download-examples extracts into <dest>/examples
-    ${HOST_GO_RUN} ./scripts/download-examples.go ${WORKDIR}
+    ${HOST_GO_TASK} download-runner-assets DEST=${ASSETS_DIR}
+    # download-examples extracts into <DEST>/examples
+    ${HOST_GO_TASK} download-examples DEST=${WORKDIR}
 }
 
 do_install() {
