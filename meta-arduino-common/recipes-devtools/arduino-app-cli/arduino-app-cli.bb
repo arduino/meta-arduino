@@ -9,9 +9,25 @@ PV = "0.11.1"
 SRC_URI = "git://github.com/arduino/arduino-app-cli.git;nobranch=1;protocol=https"
 SRCREV = "b037abebd1585261303cd605e102a57d52bd7c3e"
 
-inherit go
+inherit go systemd
 
 BBCLASSEXTEND = "native"
+
+SRC_URI += "file://arduino-app-cli.service"
+
+# Separate package for the systemd service, so the daemon can be pulled in
+# (or left out) independently of the arduino-app-cli binary.
+PACKAGES =+ "${PN}-daemon"
+
+SUMMARY:${PN}-daemon = "Arduino App CLI daemon systemd service"
+# arduino-core-minimal creates the arduino user the service runs as.
+RDEPENDS:${PN}-daemon = "${PN} arduino-core-minimal"
+
+SYSTEMD_PACKAGES = "${PN}-daemon"
+SYSTEMD_SERVICE:${PN}-daemon = "arduino-app-cli.service"
+SYSTEMD_AUTO_ENABLE:${PN}-daemon = "enable"
+
+FILES:${PN}-daemon += "${systemd_system_unitdir}/arduino-app-cli.service"
 
 # The immutableos tag builds the cli for an image that defines its own packages and
 # system: the apt/platform updater and the Debian-only system commands are left out.
@@ -44,6 +60,11 @@ go_do_compile() {
 do_install() {
     install -d ${D}${bindir}
     install -m 0755 ${S}/arduino-app-cli ${D}${bindir}/arduino-app-cli
+}
+
+do_install:append:class-target() {
+    install -d ${D}${systemd_system_unitdir}
+    install -m 0644 ${UNPACKDIR}/arduino-app-cli.service ${D}${systemd_system_unitdir}/
 }
 
 RDEPENDS:${PN} += " \
