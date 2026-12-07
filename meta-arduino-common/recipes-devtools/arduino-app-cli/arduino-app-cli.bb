@@ -13,7 +13,9 @@ inherit go
 
 BBCLASSEXTEND = "native"
 
-GO_INSTALL = "${GO} build -trimpath -o arduino-app-cli ./cmd/arduino-app-cli/main.go"
+# The immutableos tag builds the cli for an image that defines its own packages and
+# system: the apt/platform updater and the Debian-only system commands are left out.
+GO_INSTALL = "${GO} build -trimpath -tags immutableos -o arduino-app-cli ./cmd/arduino-app-cli/main.go"
 
 # This recipe has no vendor/ dir, so go build fetches missing modules from
 # GOPROXY live during do_compile; allow network access for that task since
