@@ -56,7 +56,10 @@ FILES:${PN} += "${ARDUINO_APP_CLI_DATA_DIR}"
 USERADD_PACKAGES = "${PN}"
 GROUPADD_PARAM:${PN} = "-g 1001 arduino"
 
-GO_INSTALL = "${GO} build -trimpath -tags immutableos -o arduino-app-cli ./cmd/arduino-app-cli/main.go"
+GO_INSTALL = " \
+    ${GO} build -trimpath -o arduino-app-cli ./cmd/arduino-app-cli/main.go && \
+    ${GO} build -trimpath -tags immutableos -o arduino-app-cli-immutable ./cmd/arduino-app-cli/main.go \
+"
 
 # go.mod requires go 1.27.3, newer than the oe-core toolchain: let go fetch
 # it from GOPROXY during do_compile (network is already enabled there).
@@ -105,6 +108,7 @@ go_do_compile:append:class-target() {
 do_install() {
     install -d ${D}${bindir}
     install -m 0755 ${S}/arduino-app-cli ${D}${bindir}/arduino-app-cli
+    install -m 0755 ${S}/arduino-app-cli-immutable ${D}${bindir}/arduino-app-cli-immutable
 }
 
 do_install:append:class-target() {
