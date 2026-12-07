@@ -21,7 +21,7 @@ do_compile() {
     fi
     if [ -n "${ARDUINO_SKETCH}" ]; then
         bbwarn "Compiling Arduino Sketch: ${ARDUINO_SKETCH}"
-        ${ARDUINO_CLI} compile --fqbn arduino:zephyr:unoq \
+        ${ARDUINO_CLI} compile --fqbn ${ARDUINO_FQBN} \
             --build-path ${ARDUINO_BUILD_PATH} \
             "${FW_SRC_DIR}/${ARDUINO_SKETCH_PATH}"
     fi
