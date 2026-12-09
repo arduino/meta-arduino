@@ -43,8 +43,6 @@ GROUPADD_PARAM:${PN} = "-g 1001 arduino"
 # "git describe" (reported by "arduino-app-cli version")
 ARDUINO_APP_CLI_LDFLAGS = "-X 'main.Version=$ARDUINO_APP_CLI_VERSION'"
 
-GO_INSTALL = "${GO} build -trimpath -ldflags \"${ARDUINO_APP_CLI_LDFLAGS}\" -tags immutableos -o arduino-app-cli ./cmd/arduino-app-cli/main.go"
-
 # go.mod requires go 1.27.3, newer than the oe-core toolchain: let go fetch
 # it from GOPROXY during do_compile (network is already enabled there).
 export GOTOOLCHAIN = "go1.27.3"
@@ -64,7 +62,7 @@ do_rm_work:prepend() {
     fi
 }
 
-# Override do_compile to use GO_INSTALL
+# Override do_compile to build only the arduino-app-cli binary
 python do_compile() {
     import os
     bb.build.exec_func('go_do_compile', d)
@@ -76,7 +74,10 @@ go_do_compile() {
     ARDUINO_APP_CLI_VERSION=$(git describe --tags ${SRCREV} | sed -e 's/^v//')
     [ -n "$ARDUINO_APP_CLI_VERSION" ] || bbfatal "git describe failed for ${SRCREV}"
     export CGO_ENABLED=0
-    ${GO_INSTALL}
+    # Invoked directly (not via a variable) so the shell honours the quotes
+    # around -ldflags instead of word-splitting them
+    ${GO} build -trimpath -ldflags "${ARDUINO_APP_CLI_LDFLAGS}" -tags immutableos \
+        -o arduino-app-cli ./cmd/arduino-app-cli/main.go
 }
 
 do_install() {
