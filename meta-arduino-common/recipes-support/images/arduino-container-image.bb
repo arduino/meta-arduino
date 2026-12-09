@@ -12,8 +12,3 @@ CORE_IMAGE_EXTRA_INSTALL += " \
     docker \
     docker-compose \
 "
-
-EXTRA_USERS_PARAMS += "\
-    groupadd docker; \
-    usermod -a -G docker ${ARDUINO-USER}; \
-"
