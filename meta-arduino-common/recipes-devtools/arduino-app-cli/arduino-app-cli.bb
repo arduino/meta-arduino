@@ -72,9 +72,11 @@ do_install:append:class-target() {
 
 RDEPENDS:${PN} += " \
     arduino-router \
-    arduino-cli \
     openocd \
 "
+
+# The platform it uploads with and the arduino user it runs as.
+RDEPENDS:${PN}:append = " arduino-core-minimal"
 
 # Not strictly necessary for now
 #RDEPENDS:${PN} += " arduino-cloud-connector"
