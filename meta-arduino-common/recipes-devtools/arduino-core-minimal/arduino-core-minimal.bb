@@ -19,6 +19,14 @@ SRC_URI = "https://downloads.arduino.cc/cores/zephyr/${ARDUINO_CORE_ARCHIVE};sha
 
 S = "${UNPACKDIR}/ArduinoCore-zephyr"
 
+# The user the core is installed for. The ids are the first free ones of the image: a
+# file is owned by the name, which the package manager resolves when it installs it.
+inherit useradd
+
+USERADD_PACKAGES = "${PN}"
+GROUPADD_PARAM:${PN} = "arduino"
+USERADD_PARAM:${PN} = "-g arduino -m -d /home/arduino -s /bin/bash arduino"
+
 # Where arduino-cli of the arduino user looks for the core and its tools.
 ARDUINO_HOME = "/home/arduino"
 ARDUINO_PACKAGES_DIR = "${ARDUINO_HOME}/.arduino15/packages/arduino"
@@ -44,6 +52,9 @@ do_install() {
     # tools directory, which is the one of the remoteocd package.
     install -d ${D}${ARDUINO_PACKAGES_DIR}/tools/remoteocd/${REMOTEOCD_VERSION}
     ln -sf ${bindir}/remoteocd ${D}${ARDUINO_PACKAGES_DIR}/tools/remoteocd/${REMOTEOCD_VERSION}/remoteocd
+
+    # arduino-cli writes next to the core: its indexes, and what it installs later.
+    chown -R arduino:arduino ${D}${ARDUINO_HOME}
 }
 
 FILES:${PN} = "${ARDUINO_HOME}"
