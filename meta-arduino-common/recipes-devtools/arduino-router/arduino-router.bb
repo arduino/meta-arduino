@@ -18,11 +18,18 @@ inherit go systemd
 # bitbake blocks it by default.
 do_compile[network] = "1"
 
+# ARDUINO_ROUTER_VERSION is a shell variable set in do_compile from
+# "git describe"
+ARDUINO_ROUTER_LDFLAGS = "-X 'main.Version=$ARDUINO_ROUTER_VERSION'"
+
 do_compile() {
     cd ${S}
+    # Same as upstream: tag with the leading "v" stripped
+    ARDUINO_ROUTER_VERSION=$(git describe --tags ${SRCREV} | sed -e 's/^v//')
+    [ -n "$ARDUINO_ROUTER_VERSION" ] || bbfatal "git describe failed for ${SRCREV}"
     export CGO_ENABLED=0
-    ${GO} build -trimpath -o arduino-router .
-    ${GO} build -trimpath -o arduino-router-cli ./cmd/arduino-router-cli
+    ${GO} build -trimpath -ldflags "${ARDUINO_ROUTER_LDFLAGS}" -o arduino-router .
+    ${GO} build -trimpath -ldflags "${ARDUINO_ROUTER_LDFLAGS}" -o arduino-router-cli ./cmd/arduino-router-cli
 }
 
 do_rm_work:prepend() {
