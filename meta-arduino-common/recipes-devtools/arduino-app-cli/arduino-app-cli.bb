@@ -29,26 +29,8 @@ SYSTEMD_AUTO_ENABLE:${PN}-daemon = "enable"
 
 FILES:${PN}-daemon += "${systemd_system_unitdir}/arduino-app-cli.service"
 
-# Separate packages for the static assets and examples (downloaded at build
-# time with the upstream scripts/ helpers), so either can be installed/left out
-# independently of the CLI binary and of each other.
-PACKAGES =+ "${PN}-assets ${PN}-examples"
-
-SUMMARY:${PN}-assets = "Arduino App CLI runner assets"
-DESCRIPTION:${PN}-assets = "Static assets (docs, compose templates, ...) installed in the arduino-app-cli data directory."
-RDEPENDS:${PN}-assets = "${PN}"
-
-SUMMARY:${PN}-examples = "Arduino App CLI examples"
-DESCRIPTION:${PN}-examples = "Example Arduino Apps installed in the arduino-app-cli data directory."
-RDEPENDS:${PN}-examples = "${PN}"
-
 ARDUINO_APP_CLI_DATA_DIR = "/var/lib/arduino-app-cli"
 
-ASSETS_DIR = "${WORKDIR}/assets"
-EXAMPLES_DIR = "${WORKDIR}/examples"
-
-FILES:${PN}-assets = "${ARDUINO_APP_CLI_DATA_DIR}/assets"
-FILES:${PN}-examples = "${ARDUINO_APP_CLI_DATA_DIR}/examples"
 FILES:${PN} += "${ARDUINO_APP_CLI_DATA_DIR}"
 
 # Group owning the arduino-app-cli data directory. The GID must match
@@ -65,16 +47,10 @@ export GOTOOLCHAIN = "go1.27.3"
 # and go refuses to verify the downloaded toolchain ("missing GOSUMDB").
 export GOSUMDB = "sum.golang.org"
 
-# The go-cross wrapper forces the target GOOS/GOARCH, so host-side helpers
-# must be run with the native toolchain.
-DEPENDS += "go-native"
-HOST_GO_RUN = "GOOS=${BUILD_GOOS} GOARCH=${BUILD_GOARCH} GOARM= GOROOT=${STAGING_LIBDIR_NATIVE}/go GOTOOLDIR= ${STAGING_BINDIR_NATIVE}/go run"
-
 # This recipe has no vendor/ dir, so go build fetches missing modules from
 # GOPROXY live during do_compile; allow network access for that task since
-# bitbake blocks it by default. The assets and examples are downloaded there too.
+# bitbake blocks it by default.
 do_compile[network] = "1"
-do_compile[cleandirs] += " ${ASSETS_DIR} ${EXAMPLES_DIR}"
 
 do_rm_work:prepend() {
     if [ -d "${WORKDIR}/build/pkg/mod" ]; then
@@ -95,13 +71,6 @@ go_do_compile() {
     ${GO_INSTALL}
 }
 
-# Assets and examples only ship in the target packages
-go_do_compile:append:class-target() {
-    ${HOST_GO_RUN} ./scripts/download-runner-assets.go ${ASSETS_DIR}
-    # download-examples extracts into <dest>/examples
-    ${HOST_GO_RUN} ./scripts/download-examples.go ${WORKDIR}
-}
-
 do_install() {
     install -d ${D}${bindir}
     install -m 0755 ${S}/arduino-app-cli ${D}${bindir}/arduino-app-cli
@@ -112,17 +81,10 @@ do_install:append:class-target() {
     install -m 0644 ${UNPACKDIR}/arduino-app-cli.service ${D}${systemd_system_unitdir}/
 
     install -d ${D}${ARDUINO_APP_CLI_DATA_DIR}
-    cp -R --no-preserve=ownership ${ASSETS_DIR} ${D}${ARDUINO_APP_CLI_DATA_DIR}/
-    cp -R --no-preserve=ownership ${EXAMPLES_DIR} ${D}${ARDUINO_APP_CLI_DATA_DIR}/
 
     # 775 root:arduino with the setgid bit, so new files inherit the group
     chown root:arduino ${D}${ARDUINO_APP_CLI_DATA_DIR}
     chmod 2775 ${D}${ARDUINO_APP_CLI_DATA_DIR}
-    for dir in assets examples; do
-        chown -R root:arduino ${D}${ARDUINO_APP_CLI_DATA_DIR}/$dir
-        find ${D}${ARDUINO_APP_CLI_DATA_DIR}/$dir -type d -exec chmod 2775 {} +
-        find ${D}${ARDUINO_APP_CLI_DATA_DIR}/$dir -type f -exec chmod u=rwX,g=rwX,o=rX {} +
-    done
 }
 
 RDEPENDS:${PN} += " \
