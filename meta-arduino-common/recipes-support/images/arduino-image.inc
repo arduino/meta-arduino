@@ -54,25 +54,27 @@ CORE_IMAGE_EXTRA_INSTALL += " \
 inherit extrausers
 EXTRA_USERS_PARAMS = "usermod -p '' root;"
 
-ARDUINO-USER = "arduino"
-ARDUINO-UID = "1001"
-ARDUINO-GID = "1001"
-
-# Create arduino user and add to groups. libgpiod's 90-gpio.rules hands
-# /dev/gpiochip* to the gpio group, which therefore has to exist.
+# libgpiod's 90-gpio.rules hands /dev/gpiochip* to the gpio group, which therefore has
+# to exist.
 EXTRA_USERS_PARAMS += " \
     groupadd -r gpio; \
-    groupadd -g ${ARDUINO-GID} ${ARDUINO-USER}; \
-    useradd -u ${ARDUINO-UID} -g ${ARDUINO-GID} -p '' -G audio,sudo,users,plugdev,gpio,dialout,video,input,render,adm -d /home/${ARDUINO-USER} -r -s /bin/bash ${ARDUINO-USER}; \
 "
 
-# Create home directory for arduino user and set permissions
-create_arduino_home() {
-    mkdir -p ${IMAGE_ROOTFS}/home/${ARDUINO-USER}
-    chown ${ARDUINO-UID}:${ARDUINO-GID} ${IMAGE_ROOTFS}/home/${ARDUINO-USER}
+ARDUINO-USER = "arduino"
+
+# The arduino user is created by the packages that need it (arduino-core-minimal), so an
+# image has it only when it installs one of them. The groups, the empty password and the
+# home permissions are the policy of the image: they are set on the user if it is there.
+arduino_user_setup() {
+    if ! grep -q '^${ARDUINO-USER}:' ${IMAGE_ROOTFS}${sysconfdir}/passwd; then
+        return
+    fi
+
+    export PSEUDO="${FAKEROOTENV} ${STAGING_DIR_NATIVE}${bindir}/pseudo"
+    perform_usermod "${IMAGE_ROOTFS}" "--prefix ${IMAGE_ROOTFS} -p '' -a -G audio,sudo,users,plugdev,gpio,dialout,video,input,render,adm ${ARDUINO-USER}"
 }
 
-ROOTFS_POSTPROCESS_COMMAND += "create_arduino_home"
+ROOTFS_POSTPROCESS_COMMAND += "arduino_user_setup"
 
 fakeroot add_custom_sudoers () {
     # Enable sudo group for arduino user
