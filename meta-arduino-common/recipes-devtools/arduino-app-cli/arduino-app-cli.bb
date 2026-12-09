@@ -31,7 +31,7 @@ FILES:${PN}-daemon += "${systemd_system_unitdir}/arduino-app-cli.service"
 
 # The immutableos tag builds the cli for an image that defines its own packages and
 # system: the apt/platform updater and the Debian-only system commands are left out.
-GO_INSTALL = "${GO} build -trimpath -tags immutableos -o arduino-app-cli ./cmd/arduino-app-cli/main.go"
+GO_INSTALL = "-tags immutableos -o arduino-app-cli ./cmd/arduino-app-cli/main.go"
 
 # This recipe has no vendor/ dir, so go build fetches missing modules from
 # GOPROXY live during do_compile; allow network access for that task since
@@ -53,8 +53,10 @@ python do_compile() {
 
 go_do_compile() {
     cd ${S}
+    version=$(git describe --tags ${SRCREV} | sed -e 's/^v//')
+    [ -n "$version" ] || bbfatal "git describe failed for ${SRCREV}"
     export CGO_ENABLED=0
-    ${GO_INSTALL}
+    ${GO} build -trimpath -ldflags "-X 'main.Version=$version'" ${GO_INSTALL}
 }
 
 do_install() {
