@@ -59,17 +59,24 @@ ARDUINO-UID = "1001"
 ARDUINO-GID = "1001"
 
 # Create arduino user and add to groups. libgpiod's 90-gpio.rules hands
-# /dev/gpiochip* to the gpio group, which therefore has to exist.
+# /dev/gpiochip* to the gpio group, which therefore has to exist. The arduino
+# group is also created by arduino-app-cli when installed, hence groupadd -f.
 EXTRA_USERS_PARAMS += " \
     groupadd -r gpio; \
-    groupadd -g ${ARDUINO-GID} ${ARDUINO-USER}; \
+    groupadd -f -g ${ARDUINO-GID} ${ARDUINO-USER}; \
     useradd -u ${ARDUINO-UID} -g ${ARDUINO-GID} -p '' -G audio,sudo,users,plugdev,gpio,dialout,video,input,render,adm -d /home/${ARDUINO-USER} -r -s /bin/bash ${ARDUINO-USER}; \
 "
 
+# GPIO udev rules for the gpio group created above (from meta-arduino-qcom)
+CORE_IMAGE_EXTRA_INSTALL:append:monza = " udev-rules-arduino"
+CORE_IMAGE_EXTRA_INSTALL:append:imola = " udev-rules-arduino"
+
 # Create home directory for arduino user and set permissions
 create_arduino_home() {
-    mkdir -p ${IMAGE_ROOTFS}/home/${ARDUINO-USER}
-    chown ${ARDUINO-UID}:${ARDUINO-GID} ${IMAGE_ROOTFS}/home/${ARDUINO-USER}
+    mkdir -p ${IMAGE_ROOTFS}/home/${ARDUINO-USER}/.arduino15
+    chown -R ${ARDUINO-UID}:${ARDUINO-GID} ${IMAGE_ROOTFS}/home/${ARDUINO-USER}
+    # setgid so files created later in the data dir inherit the arduino group
+    chmod g+s ${IMAGE_ROOTFS}/home/${ARDUINO-USER}/.arduino15
 }
 
 ROOTFS_POSTPROCESS_COMMAND += "create_arduino_home"
