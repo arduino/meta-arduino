@@ -7,6 +7,10 @@ Wants=network-online.target docker.service arduino-router.service
 ExecStart=/usr/bin/arduino-app-cli daemon --port 8800 --log-level error
 User=arduino
 Group=arduino
+# Creates the data dir and gives it to the service user, the content of the assets and
+# examples packages included, so no ownership is needed at build time.
+StateDirectory=arduino-app-cli
+StateDirectoryMode=2775
 StandardOutput=journal
 StandardError=journal
 Restart=always
