@@ -57,9 +57,13 @@ FILES:${PN} += "${ARDUINO_APP_CLI_DATA_DIR}"
 USERADD_PACKAGES = "${PN}"
 GROUPADD_PARAM:${PN} = "-g 1001 arduino"
 
+# ARDUINO_APP_CLI_VERSION is a shell variable set in go_do_compile from
+# "git describe" (reported by "arduino-app-cli version")
+ARDUINO_APP_CLI_LDFLAGS = "-X 'main.Version=$ARDUINO_APP_CLI_VERSION'"
+
 GO_INSTALL = " \
-    ${GO} build -trimpath -o arduino-app-cli ./cmd/arduino-app-cli/main.go && \
-    ${GO} build -trimpath -tags immutableos -o arduino-app-cli-immutable ./cmd/arduino-app-cli/main.go \
+    ${GO} build -trimpath -ldflags \"${ARDUINO_APP_CLI_LDFLAGS}\" -o arduino-app-cli ./cmd/arduino-app-cli/main.go && \
+    ${GO} build -trimpath -ldflags \"${ARDUINO_APP_CLI_LDFLAGS}\" -tags immutableos -o arduino-app-cli-immutable ./cmd/arduino-app-cli/main.go \
 "
 
 # go.mod requires go 1.27.3, newer than the oe-core toolchain: let go fetch
@@ -96,6 +100,9 @@ python do_compile() {
 
 go_do_compile() {
     cd ${S}
+    # Same as upstream: tag with the leading "v" stripped
+    ARDUINO_APP_CLI_VERSION=$(git describe --tags ${SRCREV} | sed -e 's/^v//')
+    [ -n "$ARDUINO_APP_CLI_VERSION" ] || bbfatal "git describe failed for ${SRCREV}"
     export CGO_ENABLED=0
     ${GO_INSTALL}
 }
