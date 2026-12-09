@@ -39,6 +39,12 @@ GO_INSTALL = "-tags immutableos -o arduino-app-cli ./cmd/arduino-app-cli/main.go
 # bitbake blocks it by default.
 do_compile[network] = "1"
 
+# go.mod requires go 1.27.3, newer than the go of oe-core wrynose (1.26): let go fetch
+# the toolchain from GOPROXY during do_compile. oe-core does not install $GOROOT/go.env,
+# so GOSUMDB has to be set for go to verify the downloaded toolchain.
+export GOTOOLCHAIN = "go1.27.3"
+export GOSUMDB = "sum.golang.org"
+
 do_rm_work:prepend() {
     if [ -d "${WORKDIR}/build/pkg/mod" ]; then
         bbwarn "Fixing permissions into ${WORKDIR}/build/pkg/mod"
