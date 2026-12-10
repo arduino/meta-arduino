@@ -62,6 +62,10 @@ EXTRA_USERS_PARAMS += " \
 
 ARDUINO-USER = "arduino"
 
+# Install GPIO device permissions on supported Qualcomm boards
+CORE_IMAGE_EXTRA_INSTALL:append:monza = " udev-rules-arduino"
+CORE_IMAGE_EXTRA_INSTALL:append:imola = " udev-rules-arduino"
+
 # The arduino user is created by the packages that need it (arduino-core-minimal), so an
 # image has it only when it installs one of them. The groups, the empty password and the
 # home permissions are the policy of the image: they are set on the user if it is there.
