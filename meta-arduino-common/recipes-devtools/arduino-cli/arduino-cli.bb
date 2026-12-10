@@ -27,6 +27,9 @@ do_rm_work:prepend() {
     fi
 }
 
+# The platform it uploads with and the arduino user it runs as.
+RDEPENDS:${PN}:append:class-target = " arduino-core-minimal"
+
 # Override do_compile to use GO_INSTALL
 python do_compile() {
     import os

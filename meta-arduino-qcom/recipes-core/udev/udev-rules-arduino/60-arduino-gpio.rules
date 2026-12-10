@@ -1,0 +1,3 @@
+# Let members of the gpio group use the GPIO character devices (libgpiod),
+# as Debian-based distributions do.
+SUBSYSTEM=="gpio", KERNEL=="gpiochip[0-9]*", GROUP="gpio", MODE="0660"

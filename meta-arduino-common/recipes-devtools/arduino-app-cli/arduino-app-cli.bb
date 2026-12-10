@@ -4,21 +4,46 @@ HOMEPAGE = "https://github.com/arduino/arduino-app-cli"
 LICENSE = "GPL-3.0-or-later"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/GPL-3.0-or-later;md5=1c76c4cc354acaac30ed4d5eefea7245"
 
-PV = "0.11.1"
+PV = "0.15.0~rc3"
 
 SRC_URI = "git://github.com/arduino/arduino-app-cli.git;nobranch=1;protocol=https"
-SRCREV = "600152dac08ee7ebfe89c4d53a2a0a685bf83f2a"
+# v0.15.0-rc.3
+SRCREV = "0c602339239d67517e53462d736687fb5f02174e"
 
-inherit go
+inherit go systemd
 
 BBCLASSEXTEND = "native"
 
-GO_INSTALL = "${GO} build -trimpath -o arduino-app-cli ./cmd/arduino-app-cli/main.go"
+SRC_URI += "file://arduino-app-cli.service"
+
+# Separate package for the systemd service, so the daemon can be pulled in
+# (or left out) independently of the arduino-app-cli binary.
+PACKAGES =+ "${PN}-daemon"
+
+SUMMARY:${PN}-daemon = "Arduino App CLI daemon systemd service"
+# arduino-core-minimal creates the arduino user the service runs as.
+RDEPENDS:${PN}-daemon = "${PN} arduino-core-minimal"
+
+SYSTEMD_PACKAGES = "${PN}-daemon"
+SYSTEMD_SERVICE:${PN}-daemon = "arduino-app-cli.service"
+SYSTEMD_AUTO_ENABLE:${PN}-daemon = "enable"
+
+FILES:${PN}-daemon += "${systemd_system_unitdir}/arduino-app-cli.service"
+
+# The immutableos tag builds the cli for an image that defines its own packages and
+# system: the apt/platform updater and the Debian-only system commands are left out.
+GO_INSTALL = "-tags immutableos -o arduino-app-cli ./cmd/arduino-app-cli/main.go"
 
 # This recipe has no vendor/ dir, so go build fetches missing modules from
 # GOPROXY live during do_compile; allow network access for that task since
 # bitbake blocks it by default.
 do_compile[network] = "1"
+
+# go.mod requires go 1.27.3, newer than the go of oe-core wrynose (1.26): let go fetch
+# the toolchain from GOPROXY during do_compile. oe-core does not install $GOROOT/go.env,
+# so GOSUMDB has to be set for go to verify the downloaded toolchain.
+export GOTOOLCHAIN = "go1.27.3"
+export GOSUMDB = "sum.golang.org"
 
 do_rm_work:prepend() {
     if [ -d "${WORKDIR}/build/pkg/mod" ]; then
@@ -35,8 +60,10 @@ python do_compile() {
 
 go_do_compile() {
     cd ${S}
+    version=$(git describe --tags ${SRCREV} | sed -e 's/^v//')
+    [ -n "$version" ] || bbfatal "git describe failed for ${SRCREV}"
     export CGO_ENABLED=0
-    ${GO_INSTALL}
+    ${GO} build -trimpath -ldflags "-X 'main.Version=$version'" ${GO_INSTALL}
 }
 
 do_install() {
@@ -44,11 +71,18 @@ do_install() {
     install -m 0755 ${S}/arduino-app-cli ${D}${bindir}/arduino-app-cli
 }
 
+do_install:append:class-target() {
+    install -d ${D}${systemd_system_unitdir}
+    install -m 0644 ${UNPACKDIR}/arduino-app-cli.service ${D}${systemd_system_unitdir}/
+}
+
 RDEPENDS:${PN} += " \
     arduino-router \
-    arduino-cli \
     openocd \
 "
+
+# The platform it uploads with and the arduino user it runs as.
+RDEPENDS:${PN}:append = " arduino-core-minimal"
 
 # Not strictly necessary for now
 #RDEPENDS:${PN} += " arduino-cloud-connector"
