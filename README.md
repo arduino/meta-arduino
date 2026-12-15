@@ -52,6 +52,7 @@ See [HARDWARE.md](HARDWARE.md) for details on supported machines, carrier boards
 ## Projects Using meta-arduino
 
 - [meta-pika-spark](https://github.com/pika-spark/meta-pika-spark): Matchbox-sized high-performance computing for mobile robots.
+- [Comau e.DO](https://www.comau.com/en/our-offer/systems/educational-robotics/edo-robot/): Educational robot arm.
 
 ## Contributing
 
