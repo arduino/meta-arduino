@@ -1,0 +1,29 @@
+# Create leds directories
+SUBSYSTEM=="leds", ACTION=="add", RUN+="/usr/bin/mkdir -p /dev/leds", RUN+="/bin/chgrp arduino /dev/leds"
+
+# Builtin leds
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-*", ACTION=="add", RUN+="/usr/bin/mkdir -p /dev/leds/builtin", RUN+="/bin/chgrp arduino /dev/leds/builtin"
+
+# --- LEDs (Mapped to led1) ---
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-1", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led1_rgb"
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-1", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led1_r"
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-1", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led1_g"
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-1", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led1_b"
+
+# --- LEDs 1 (Mapped to led2) ---
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-2", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led2_rgb"
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-2", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led2_r"
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-2", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led2_g"
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-2", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led2_b"
+
+# --- LEDs 2 (Mapped to led3) ---
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-3", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led3_rgb"
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-3", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led3_r"
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-3", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led3_g"
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-3", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led3_b"
+
+# --- LEDs 3 (Mapped to led4) ---
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-4", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led4_rgb"
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-4", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led4_r"
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-4", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led4_g"
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-4", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led4_b"

@@ -20,9 +20,11 @@ do_compile[network] = "1"
 
 do_compile() {
     cd ${S}
+    version=$(git describe --tags ${SRCREV} | sed -e 's/^v//')
+    [ -n "$version" ] || bbfatal "git describe failed for ${SRCREV}"
     export CGO_ENABLED=0
-    ${GO} build -trimpath -o arduino-router .
-    ${GO} build -trimpath -o arduino-router-cli ./cmd/arduino-router-cli
+    ${GO} build -trimpath -ldflags "-X 'main.Version=$version'" -o arduino-router .
+    ${GO} build -trimpath -ldflags "-X 'main.Version=$version'" -o arduino-router-cli ./cmd/arduino-router-cli
 }
 
 do_rm_work:prepend() {
