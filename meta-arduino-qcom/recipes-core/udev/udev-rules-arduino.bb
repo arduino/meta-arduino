@@ -4,7 +4,10 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 
 INHIBIT_DEFAULT_DEPS = "1"
 
-SRC_URI = "file://60-arduino-gpio.rules"
+SRC_URI = "\
+    file://60-arduino-gpio.rules \
+    file://30-builtin-leds.rules \
+"
 
 S = "${UNPACKDIR}"
 
@@ -14,6 +17,7 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 do_install() {
     install -d ${D}${nonarch_base_libdir}/udev/rules.d
     install -m 0644 ${UNPACKDIR}/60-arduino-gpio.rules ${D}${nonarch_base_libdir}/udev/rules.d/
+    install -m 0664 ${UNPACKDIR}/30-builtin-leds.rules ${D}${nonarch_base_libdir}/udev/rules.d/
 }
 
 FILES:${PN} = "${nonarch_base_libdir}/udev/rules.d"
