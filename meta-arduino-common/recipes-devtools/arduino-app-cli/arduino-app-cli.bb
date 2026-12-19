@@ -15,6 +15,10 @@ inherit go systemd
 BBCLASSEXTEND = "native"
 
 SRC_URI += "file://arduino-app-cli.service"
+SRC_URI:append:class-target = " \
+    file://arduino-set-keyboard-layout \
+    file://sudoers-arduino-keyboard \
+"
 
 # Separate package for the systemd service, so the daemon can be pulled in
 # (or left out) independently of the arduino-app-cli binary.
@@ -74,7 +78,17 @@ do_install() {
 do_install:append:class-target() {
     install -d ${D}${systemd_system_unitdir}
     install -m 0644 ${UNPACKDIR}/arduino-app-cli.service ${D}${systemd_system_unitdir}/
+
+    install -d ${D}${bindir}
+    install -d -m 0750 ${D}${sysconfdir}/sudoers.d
+    install -m 0755 ${UNPACKDIR}/arduino-set-keyboard-layout ${D}${bindir}/
+    install -m 0440 ${UNPACKDIR}/sudoers-arduino-keyboard ${D}${sysconfdir}/sudoers.d/zz-arduino-keyboard
 }
+
+FILES:${PN}:append:class-target = " \
+    ${bindir}/arduino-set-keyboard-layout \
+    ${sysconfdir}/sudoers.d/zz-arduino-keyboard \
+"
 
 RDEPENDS:${PN} += " \
     arduino-router \
@@ -83,6 +97,7 @@ RDEPENDS:${PN} += " \
 
 # The platform it uploads with and the arduino user it runs as.
 RDEPENDS:${PN}:append = " arduino-core-minimal"
+RDEPENDS:${PN}:append:class-target = " kbd kbd-keymaps sudo"
 
 # Not strictly necessary for now
 #RDEPENDS:${PN} += " arduino-cloud-connector"
