@@ -6,11 +6,11 @@ HOMEPAGE = "https://github.com/arduino/app-bricks-py"
 LICENSE = "MPL-2.0"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MPL-2.0;md5=815ca599c9df247a0c7f619bab123dad"
 
-PV = "0.14.0rc3"
+PV = "0.14.1"
 
 # The wheel is a zip: the downloadfilename makes bitbake unpack it.
 SRC_URI = "https://github.com/arduino/app-bricks-py/releases/download/bricks%2F${PV}/arduino_app_bricks-${PV}-py3-none-any.whl;downloadfilename=arduino_app_bricks-${PV}.zip;subdir=${BP}"
-SRC_URI[sha256sum] = "d58346461bb4dccf4a248972f50ca1cc7b5bded5968fbd1fbd587a26a70403bd"
+SRC_URI[sha256sum] = "5785824bc60d13284d5c81e04410ca993cdf589a7b05886ec1b44b72773ab611"
 
 S = "${UNPACKDIR}/${BP}"
 
