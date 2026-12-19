@@ -16,8 +16,10 @@ BBCLASSEXTEND = "native"
 
 SRC_URI += "file://arduino-app-cli.service"
 SRC_URI:append:class-target = " \
+    file://arduino-passwd \
     file://arduino-set-keyboard-layout \
     file://sudoers-arduino-keyboard \
+    file://sudoers-arduino-passwd \
 "
 
 # Separate package for the systemd service, so the daemon can be pulled in
@@ -81,13 +83,17 @@ do_install:append:class-target() {
 
     install -d ${D}${bindir}
     install -d -m 0750 ${D}${sysconfdir}/sudoers.d
+    install -m 0755 ${UNPACKDIR}/arduino-passwd ${D}${bindir}/
     install -m 0755 ${UNPACKDIR}/arduino-set-keyboard-layout ${D}${bindir}/
     install -m 0440 ${UNPACKDIR}/sudoers-arduino-keyboard ${D}${sysconfdir}/sudoers.d/zz-arduino-keyboard
+    install -m 0440 ${UNPACKDIR}/sudoers-arduino-passwd ${D}${sysconfdir}/sudoers.d/zz-arduino-passwd
 }
 
 FILES:${PN}:append:class-target = " \
+    ${bindir}/arduino-passwd \
     ${bindir}/arduino-set-keyboard-layout \
     ${sysconfdir}/sudoers.d/zz-arduino-keyboard \
+    ${sysconfdir}/sudoers.d/zz-arduino-passwd \
 "
 
 RDEPENDS:${PN} += " \
@@ -97,7 +103,7 @@ RDEPENDS:${PN} += " \
 
 # The platform it uploads with and the arduino user it runs as.
 RDEPENDS:${PN}:append = " arduino-core-minimal"
-RDEPENDS:${PN}:append:class-target = " kbd kbd-keymaps sudo"
+RDEPENDS:${PN}:append:class-target = " bash kbd kbd-keymaps shadow sudo systemd systemd-vconsole-setup"
 
 # Not strictly necessary for now
 #RDEPENDS:${PN} += " arduino-cloud-connector"
