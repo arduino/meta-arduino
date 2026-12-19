@@ -5,11 +5,11 @@ HOMEPAGE = "https://github.com/arduino/app-bricks-examples"
 LICENSE = "MPL-2.0"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MPL-2.0;md5=815ca599c9df247a0c7f619bab123dad"
 
-PV = "0.13.2"
+PV = "0.14.1"
 
 # SRCREV is the commit of the ${PV} tag
 SRC_URI = "git://github.com/arduino/app-bricks-examples.git;protocol=https;nobranch=1"
-SRCREV = "92020217272f34b032d7712eff41ddf2e2a896c5"
+SRCREV = "204dbcaf3c59abd0bd34459d1468737a4d5a8c1c"
 
 S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"
 

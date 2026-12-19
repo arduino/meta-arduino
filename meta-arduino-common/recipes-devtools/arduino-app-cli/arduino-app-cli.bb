@@ -4,11 +4,11 @@ HOMEPAGE = "https://github.com/arduino/arduino-app-cli"
 LICENSE = "GPL-3.0-or-later"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/GPL-3.0-or-later;md5=1c76c4cc354acaac30ed4d5eefea7245"
 
-PV = "0.15.0~rc5"
+PV = "0.15.0"
 
 SRC_URI = "git://github.com/arduino/arduino-app-cli.git;nobranch=1;protocol=https"
-# v0.15.0-rc.5
-SRCREV = "aece8c192508a9f34816a8a1d211da0791c9a8af"
+# v0.15.0
+SRCREV = "aed47a84b7b6d835bc6ddde5d2036f7a9b4eb942"
 
 inherit go systemd
 
