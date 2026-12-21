@@ -1,0 +1,1 @@
+SUBSYSTEM=="leds", ACTION=="add|change", RUN+="/bin/chgrp -R gpiod /sys%p", RUN+="/bin/chmod -R g=u /sys%p"
