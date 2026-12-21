@@ -240,7 +240,9 @@ jobs:
           INPUTS_MACHINE: ${{ inputs.machine }}
           INPUTS_DISTRO_NAME: ${{ inputs.distro_name }}
           INPUTS_KERNEL_DIRNAME: ${{ inputs.kernel_dirname }}
+      # Dependabot runs get no secrets: skip the S3 upload and the build URL
       - name: Set S3 object tag
+        if: github.actor != 'dependabot[bot]'
         run: |
           if [[ "$GITHUB_EVENT_NAME" = "pull_request" ]]; then
             echo "OBJECT_TAG=retention=7d" >> $GITHUB_ENV
@@ -257,6 +259,7 @@ jobs:
           fi
 
       - name: Upload artifacts to S3 bucket
+        if: github.actor != 'dependabot[bot]'
         uses: qualcomm-linux/upload-private-artifact-action@3d4dd0fac6e01a66d2df1502e4189676202c8ae3 # aws-v5
         id: upload_s3_artifacts
         with:
@@ -268,6 +271,7 @@ jobs:
           build_branch: "branch=${{ github.base_ref || github.ref_name }}"
 
       - name: "Print output"
+        if: github.actor != 'dependabot[bot]'
         shell: bash
         id: print-output
         run: |
@@ -282,6 +286,7 @@ jobs:
           INPUTS_DISTRO_NAME: ${{ inputs.distro_name }}
           UPLOAD_URL: ${{ steps.upload_s3_artifacts.outputs.url }}
       - name: Upload build URL
+        if: github.actor != 'dependabot[bot]'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           overwrite: true
