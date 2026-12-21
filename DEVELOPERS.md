@@ -116,6 +116,18 @@ Note on updating dependencies: The repository includes committed `.lock.yml` fil
    qdl --storage emmc --debug prog_firehose_ddr.elf rawprogram0.xml patch0.xml
    ```
 
+### Device access on QCom images
+
+The `arduino` user is a member of the `gpiod` group (alongside `audio`, `sudo`, `video`, `input`, `render` and others), created in `arduino-image.inc`. The `udev-rules-arduino` recipe (`meta-arduino-qcom`, installed on `imola` and `monza`) ships these rules into `/usr/lib/udev/rules.d`:
+
+| Rule | Effect |
+|---|---|
+| `20-gpiod.rules` | `/dev/gpiochip*` is owned by group `gpiod`, mode `0660`. |
+| `10-leds.rules` | The sysfs attributes of every LED class device are group `gpiod` and group-writable. |
+| `30-builtin-leds.rules` | Symlinks the multicolor indicators `rgb:indicator-1..4` to `/dev/leds/builtin/led{1..4}_{r,g,b}`. |
+
+The indicator LEDs exist on `monza` only. They are multicolor LEDs, so the `_r`, `_g` and `_b` links of one LED all point to the same sysfs device, which is controlled through `multi_intensity` and `brightness`.
+
 ## Getting Started [LmP Builds]
 
 > **Warning**: Only the `scarthgap` branch is supported at the moment.
