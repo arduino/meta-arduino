@@ -22,3 +22,6 @@ jobs:
     uses: ./.github/workflows/build-yocto.yml
     with:
       use_lockfile: true
+      # Dependabot PRs only bump GitHub Actions: one image per machine is
+      # enough to exercise the workflows, no need to build them all
+      image: ${{ github.actor == 'dependabot[bot]' && 'arduino-console-image' || 'all' }}
