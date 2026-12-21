@@ -1,8 +1,8 @@
 # Create leds directories
-SUBSYSTEM=="leds", ACTION=="add", RUN+="/usr/bin/mkdir -p /dev/leds", RUN+="/bin/chgrp arduino /dev/leds"
+SUBSYSTEM=="leds", ACTION=="add", RUN+="/usr/bin/mkdir -p /dev/leds"
 
 # Builtin leds
-SUBSYSTEM=="leds", KERNEL=="rgb:indicator-*", ACTION=="add", RUN+="/usr/bin/mkdir -p /dev/leds/builtin", RUN+="/bin/chgrp arduino /dev/leds/builtin"
+SUBSYSTEM=="leds", KERNEL=="rgb:indicator-*", ACTION=="add", RUN+="/usr/bin/mkdir -p /dev/leds/builtin"
 
 # --- LEDs (Mapped to led1) ---
 SUBSYSTEM=="leds", KERNEL=="rgb:indicator-1", ACTION=="add", RUN+="/bin/ln -sfn /sys$devpath /dev/leds/builtin/led1_rgb"
