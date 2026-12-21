@@ -57,7 +57,7 @@ jobs:
     if: github.repository_owner == 'arduino'
     runs-on: ["self-hosted", "arduino-prd-u2404-amd64-large-od-ephem"]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
@@ -98,7 +98,7 @@ jobs:
           USE_LOCKFILE: ${{ inputs.use_lockfile }}
 
       - name: Upload kas
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: kas
           if-no-files-found: error
@@ -115,12 +115,12 @@ jobs:
       cache_hit: ${{ steps.restore.outputs.cache-hit == 'true' }}
       run_hash: ${{ steps.hash.outputs.run_hash }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
       - name: Download kas
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: kas
 
@@ -143,7 +143,7 @@ jobs:
 
       - name: Look up previous successful build marker in github cache
         id: restore
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: /tmp/build-success-marker
           key: build-success-${{ github.repository }}-${{ github.workflow }}-${{ github.ref_name }}-${{ steps.hash.outputs.run_hash }}
@@ -170,12 +170,12 @@ jobs:
       (inputs.skip_if_github_cached != true || needs.github-cache-check.outputs.cache_hit != 'true')
     runs-on: ["self-hosted", "arduino-prd-u2404-amd64-large-od-ephem"]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
       - name: Download kas
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: kas
 
@@ -272,7 +272,7 @@ jobs:
         run: date -u +%FT%TZ > /tmp/build-success-marker
 
       - name: Save successful build marker to github cache
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: /tmp/build-success-marker
           key: build-success-${{ github.repository }}-${{ github.workflow }}-${{ github.ref_name }}-${{ needs.github-cache-check.outputs.run_hash }}
