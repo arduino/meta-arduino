@@ -90,7 +90,7 @@ For more hardware details and lifecycle status, see [HARDWARE.md](HARDWARE.md).
    ./kas-container --runtime-args "--memory=48g" build meta-arduino-qcom/ci/monza.yml
    ```
 
-Note: Currently, the only supported image for QCom boards is `arduino-container-image.bb` (`arduino-container-image`).
+Note: The QCom images built by CI are `arduino-console-image`, `arduino-container-image` and `arduino-full-image`. Replace the image name in the commands and artifact names below with the one you built.
 
 Note on updating dependencies: The repository includes committed `.lock.yml` files (e.g., `meta-arduino-qcom/ci/imola.lock.yml`) to ensure reproducible builds. If you need to update or regenerate lockfiles after updating base YAML definitions or upstream branch targets, run:
 ```bash
@@ -100,7 +100,7 @@ Note on updating dependencies: The repository includes committed `.lock.yml` fil
 
 ### Flashing [Imola]
 
-1. Download the output artifact (`arduino-container-image-imola.rootfs.qcomflash.tar.gz`) from the Yocto deploy directory, extract it, and `cd` into the extracted folder.
+1. Download the output artifact (`<image>-imola.rootfs.qcomflash.tar.gz`, for example `arduino-full-image-imola.rootfs.qcomflash.tar.gz`) from the Yocto deploy directory, extract it, and `cd` into the extracted folder.
 2. Locally on your host PC, use `qdl` from inside the extracted archive:
    ```bash
    qdl --storage emmc --debug prog_firehose_ddr.elf rawprogram0.xml patch0.xml
@@ -108,7 +108,7 @@ Note on updating dependencies: The repository includes committed `.lock.yml` fil
 
 ### Flashing [Monza]
 
-1. Download the output artifact (`arduino-container-image-monza.rootfs.qcomflash.tar.gz`) from the Yocto deploy directory, extract it, and `cd` into the extracted folder.
+1. Download the output artifact (`<image>-monza.rootfs.qcomflash.tar.gz`, for example `arduino-full-image-monza.rootfs.qcomflash.tar.gz`) from the Yocto deploy directory, extract it, and `cd` into the extracted folder.
 2. Locally on your host PC, use `qdl` from inside the extracted archive:
    ```bash
    qdl --storage spinor --debug prog_firehose_ddr.elf sail_nor/rawprogram*.xml sail_nor/patch*.xml --allow-missing
