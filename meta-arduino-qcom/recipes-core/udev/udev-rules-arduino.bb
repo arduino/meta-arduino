@@ -19,7 +19,7 @@ do_install() {
     install -d ${D}${nonarch_base_libdir}/udev/rules.d
     install -m 0644 ${UNPACKDIR}/10-leds.rules ${D}${nonarch_base_libdir}/udev/rules.d/
     install -m 0644 ${UNPACKDIR}/20-gpiod.rules ${D}${nonarch_base_libdir}/udev/rules.d/
-    install -m 0664 ${UNPACKDIR}/30-builtin-leds.rules ${D}${nonarch_base_libdir}/udev/rules.d/
+    install -m 0644 ${UNPACKDIR}/30-builtin-leds.rules ${D}${nonarch_base_libdir}/udev/rules.d/
 }
 
 FILES:${PN} = "${nonarch_base_libdir}/udev/rules.d"
