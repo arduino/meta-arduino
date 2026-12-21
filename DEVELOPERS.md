@@ -209,3 +209,5 @@ Rather than editing the default `defconfig` directly, Yocto best practice is to 
   Add required kernel options to the machine-specific configuration fragment at `meta-arduino-lmp/recipes-kernel/linux/linux-lmp-fslc-imx/<machine>/<machine>.cfg`, or append a custom `.cfg` via a `linux-lmp-fslc-imx_%.bbappend`.
 - **QCom builds (`linux-arduino` / `linux-qcom-next`)**:
   Add options directly to `meta-arduino-qcom/recipes-kernel/linux/linux-arduino/<machine>.cfg` (or `linux-qcom-next/<machine>.cfg`), or append a custom `.cfg` via `SRC_URI` in a `linux-arduino_%.bbappend` or `linux-qcom-next_%.bbappend`.
+- **QCom builds on `linux-qcom` 6.18 (`ventuno-q`)**:
+  Kernel patches are applied from `meta-arduino-qcom/recipes-kernel/linux/linux-qcom-6.18/` through `linux-qcom_6.18.bbappend` (and `linux-qcom-rt_6.18.bbappend` for the RT kernel). Add the patch file there, numbered after the existing ones, and list it in `SRC_URI:append:ventuno-q`. Backports must carry an `Upstream-Status: Backport [<url>]` line.
