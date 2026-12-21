@@ -282,7 +282,7 @@ jobs:
           INPUTS_DISTRO_NAME: ${{ inputs.distro_name }}
           UPLOAD_URL: ${{ steps.upload_s3_artifacts.outputs.url }}
       - name: Upload build URL
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           overwrite: true
           name: ${{ steps.print-output.outputs.filename }}
@@ -306,7 +306,7 @@ jobs:
 
       - name: Upload BitBake task logs artifact
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bitbake-logs-${{ inputs.machine }}
           if-no-files-found: ignore
