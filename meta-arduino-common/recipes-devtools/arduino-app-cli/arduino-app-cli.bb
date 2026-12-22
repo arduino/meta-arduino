@@ -14,27 +14,45 @@ inherit go systemd
 
 BBCLASSEXTEND = "native"
 
-SRC_URI += "file://arduino-app-cli.service"
+SRC_URI += " \
+    file://arduino-app-cli.service \
+    file://arduino-avahi-serial.service \
+    file://arduino-avahi-serial.sh \
+    file://arduino.service \
+"
 SRC_URI:append:class-target = " \
     file://arduino-passwd \
     file://arduino-set-keyboard-layout \
+    file://sudoers-arduino-hostname \
     file://sudoers-arduino-keyboard \
     file://sudoers-arduino-passwd \
 "
 
-# Separate package for the systemd service, so the daemon can be pulled in
-# (or left out) independently of the arduino-app-cli binary.
-PACKAGES =+ "${PN}-daemon"
+# Separate packages for the systemd service, so the daemon can be pulled in
+# (or left out) independently of the arduino-app-cli binary, and for the avahi
+# mDNS advertisement, which is only configuration and not part of the daemon.
+PACKAGES =+ "${PN}-daemon ${PN}-avahi"
 
 SUMMARY:${PN}-daemon = "Arduino App CLI daemon systemd service"
 # arduino-core-minimal creates the arduino user the service runs as.
 RDEPENDS:${PN}-daemon = "${PN} arduino-core-minimal"
 
-SYSTEMD_PACKAGES = "${PN}-daemon"
+SUMMARY:${PN}-avahi = "Arduino App CLI mDNS service advertisement for avahi"
+RDEPENDS:${PN}-avahi = "avahi-daemon"
+
+SYSTEMD_PACKAGES = "${PN}-daemon ${PN}-avahi"
 SYSTEMD_SERVICE:${PN}-daemon = "arduino-app-cli.service"
-SYSTEMD_AUTO_ENABLE:${PN}-daemon = "enable"
+SYSTEMD_SERVICE:${PN}-avahi = "arduino-avahi-serial.service"
+SYSTEMD_AUTO_ENABLE = "enable"
 
 FILES:${PN}-daemon += "${systemd_system_unitdir}/arduino-app-cli.service"
+
+FILES:${PN}-avahi += " \
+    ${systemd_system_unitdir}/arduino-avahi-serial.service \
+    ${bindir}/arduino-avahi-serial.sh \
+    ${sysconfdir}/avahi/services/arduino.service \
+"
+CONFFILES:${PN}-avahi = "${sysconfdir}/avahi/services/arduino.service"
 
 # The immutableos tag builds the cli for an image that defines its own packages and
 # system: the apt/platform updater and the Debian-only system commands are left out.
@@ -80,18 +98,25 @@ do_install() {
 do_install:append:class-target() {
     install -d ${D}${systemd_system_unitdir}
     install -m 0644 ${UNPACKDIR}/arduino-app-cli.service ${D}${systemd_system_unitdir}/
+    install -m 0644 ${UNPACKDIR}/arduino-avahi-serial.service ${D}${systemd_system_unitdir}/
 
-    install -d ${D}${bindir}
+    install -d ${D}${sysconfdir}/avahi/services
+    install -m 0644 ${UNPACKDIR}/arduino.service ${D}${sysconfdir}/avahi/services/
+
+    install -d ${D}${bindir} ${D}${prefix}/local/bin
     install -d -m 0750 ${D}${sysconfdir}/sudoers.d
+    install -m 0755 ${UNPACKDIR}/arduino-avahi-serial.sh ${D}${bindir}/
     install -m 0755 ${UNPACKDIR}/arduino-passwd ${D}${bindir}/
-    install -m 0755 ${UNPACKDIR}/arduino-set-keyboard-layout ${D}${bindir}/
+    install -m 0755 ${UNPACKDIR}/arduino-set-keyboard-layout ${D}${prefix}/local/bin/
+    install -m 0440 ${UNPACKDIR}/sudoers-arduino-hostname ${D}${sysconfdir}/sudoers.d/zz-arduino-hostname
     install -m 0440 ${UNPACKDIR}/sudoers-arduino-keyboard ${D}${sysconfdir}/sudoers.d/zz-arduino-keyboard
     install -m 0440 ${UNPACKDIR}/sudoers-arduino-passwd ${D}${sysconfdir}/sudoers.d/zz-arduino-passwd
 }
 
 FILES:${PN}:append:class-target = " \
     ${bindir}/arduino-passwd \
-    ${bindir}/arduino-set-keyboard-layout \
+    ${prefix}/local/bin/arduino-set-keyboard-layout \
+    ${sysconfdir}/sudoers.d/zz-arduino-hostname \
     ${sysconfdir}/sudoers.d/zz-arduino-keyboard \
     ${sysconfdir}/sudoers.d/zz-arduino-passwd \
 "
