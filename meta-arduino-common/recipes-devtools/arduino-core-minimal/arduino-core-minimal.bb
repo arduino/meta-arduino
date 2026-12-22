@@ -25,7 +25,7 @@ inherit useradd
 
 USERADD_PACKAGES = "${PN}"
 GROUPADD_PARAM:${PN} = "arduino"
-USERADD_PARAM:${PN} = "-g arduino -m -d /home/arduino -s /bin/bash arduino"
+USERADD_PARAM:${PN} = "-g arduino -m -d /home/arduino -s ${base_bindir}/bash arduino"
 
 # Where arduino-cli of the arduino user looks for the core and its tools.
 ARDUINO_HOME = "/home/arduino"
@@ -60,6 +60,7 @@ do_install() {
 FILES:${PN} = "${ARDUINO_HOME}"
 
 RDEPENDS:${PN} += " \
+    bash \
     openocd \
     remoteocd \
 "
