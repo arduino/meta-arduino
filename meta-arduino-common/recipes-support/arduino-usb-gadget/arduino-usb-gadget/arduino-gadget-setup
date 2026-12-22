@@ -92,9 +92,12 @@ is_mounted() {
     grep -q " $1 " /proc/self/mounts 2>/dev/null
 }
 
+# adbd opens the FunctionFS endpoints as the user it runs as ($ADB_USER, set
+# by the adbd unit), so the mount has to be owned by that user.
 mount_ffs_adb() {
-    adb_uid=$(id -u adb 2>/dev/null || echo 2000)
-    adb_gid=$(id -g adb 2>/dev/null || echo 2000)
+    adb_user="${ADB_USER:-adb}"
+    adb_uid=$(id -u "$adb_user" 2>/dev/null || echo 2000)
+    adb_gid=$(id -g "$adb_user" 2>/dev/null || echo 2000)
     mkdir -p "$FFS_ADB_DIR"
     is_mounted "$FFS_ADB_DIR" || \
         mount -t functionfs adb "$FFS_ADB_DIR" -o "uid=${adb_uid},gid=${adb_gid}"

@@ -12,4 +12,5 @@ RDEPENDS:${PN} = " \
     arduino-app-cli-daemon \
     arduino-app-cli-applab \
     arduino-avahi-service \
+    arduino-usb-gadget-adbd-arduino-user \
 "
