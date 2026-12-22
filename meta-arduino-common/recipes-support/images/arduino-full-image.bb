@@ -11,3 +11,8 @@ CORE_IMAGE_EXTRA_INSTALL += " \
     arduino-app-cli-daemon \
     arduino-app-cli-avahi \
 "
+
+# adb shell as the arduino user, in /home/arduino
+CORE_IMAGE_EXTRA_INSTALL += " \
+    arduino-usb-gadget-adbd-arduino-user \
+"
