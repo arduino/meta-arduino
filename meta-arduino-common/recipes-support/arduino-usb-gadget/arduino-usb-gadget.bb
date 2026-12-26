@@ -11,6 +11,7 @@ SRC_URI = " \
     file://arduino-gadget-setup \
     file://usb-gadget.service \
     file://20-arduino-gadget.conf \
+    file://30-arduino-user.conf \
 "
 
 S = "${UNPACKDIR}"
@@ -33,7 +34,18 @@ do_install() {
     install -d ${D}${systemd_system_unitdir}/android-tools-adbd.service.d
     install -m 0644 ${UNPACKDIR}/20-arduino-gadget.conf \
         ${D}${systemd_system_unitdir}/android-tools-adbd.service.d/
+    install -m 0644 ${UNPACKDIR}/30-arduino-user.conf \
+        ${D}${systemd_system_unitdir}/android-tools-adbd.service.d/
 }
+
+PACKAGES =+ "${PN}-adbd-arduino-user"
+
+# adb shell as the arduino user, in /home/arduino. Only for images that have
+# the user, which arduino-core-minimal creates: adbd cannot start otherwise.
+FILES:${PN}-adbd-arduino-user = " \
+    ${systemd_system_unitdir}/android-tools-adbd.service.d/30-arduino-user.conf \
+"
+RDEPENDS:${PN}-adbd-arduino-user = "${PN} arduino-core-minimal"
 
 # The adbd drop-in is inert unless android-tools-adbd is installed, so it can be
 # shipped unconditionally.

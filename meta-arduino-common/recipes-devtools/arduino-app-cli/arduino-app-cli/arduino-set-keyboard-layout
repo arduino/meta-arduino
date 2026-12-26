@@ -6,7 +6,7 @@ export PATH
 
 layout=${1-}
 if [ "$(id -u)" -ne 0 ]; then
-    exec sudo /usr/bin/arduino-set-keyboard-layout "$layout"
+    exec sudo /usr/local/bin/arduino-set-keyboard-layout "$layout"
 fi
 
 keymap=$(find /usr/share/keymaps -type f -name "$layout.map.gz" -print -quit)

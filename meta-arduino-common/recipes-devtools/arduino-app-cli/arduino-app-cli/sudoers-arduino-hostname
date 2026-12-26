@@ -1,0 +1,1 @@
+arduino ALL=(root) NOPASSWD: /usr/bin/hostnamectl set-hostname *
