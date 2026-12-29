@@ -18,6 +18,7 @@ SRC_URI += "file://arduino-app-cli.service"
 SRC_URI:append:class-target = " \
     file://arduino-passwd \
     file://arduino-set-keyboard-layout \
+    file://sudoers-arduino-hostname \
     file://sudoers-arduino-keyboard \
     file://sudoers-arduino-passwd \
 "
@@ -90,6 +91,7 @@ do_install:append:class-target() {
     install -d -m 0750 ${D}${sysconfdir}/sudoers.d
     install -m 0755 ${UNPACKDIR}/arduino-passwd ${D}${bindir}/
     install -m 0755 ${UNPACKDIR}/arduino-set-keyboard-layout ${D}${prefix}/local/bin/
+    install -m 0440 ${UNPACKDIR}/sudoers-arduino-hostname ${D}${sysconfdir}/sudoers.d/zz-arduino-hostname
     install -m 0440 ${UNPACKDIR}/sudoers-arduino-keyboard ${D}${sysconfdir}/sudoers.d/zz-arduino-keyboard
     install -m 0440 ${UNPACKDIR}/sudoers-arduino-passwd ${D}${sysconfdir}/sudoers.d/zz-arduino-passwd
 }
@@ -97,6 +99,7 @@ do_install:append:class-target() {
 FILES:${PN}-applab = " \
     ${bindir}/arduino-passwd \
     ${prefix}/local/bin/arduino-set-keyboard-layout \
+    ${sysconfdir}/sudoers.d/zz-arduino-hostname \
     ${sysconfdir}/sudoers.d/zz-arduino-keyboard \
     ${sysconfdir}/sudoers.d/zz-arduino-passwd \
 "
