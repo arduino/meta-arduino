@@ -1,0 +1,11 @@
+[Unit]
+Description=Generate the avahi service file of the board
+Before=avahi-daemon.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/arduino-avahi-service
+
+[Install]
+WantedBy=avahi-daemon.service

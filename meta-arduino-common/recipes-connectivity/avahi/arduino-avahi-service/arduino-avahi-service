@@ -1,0 +1,26 @@
+#!/bin/sh
+# Writes the avahi service file that advertises the board to App Lab, with the serial
+# number of this board. Run at every boot, before avahi-daemon starts: the shipped file is
+# only a template, so a cloned image never advertises the serial number of another board.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+
+TEMPLATE=/usr/share/arduino-avahi-service/arduino.service.in
+TARGET=/etc/avahi/services/arduino.service
+SERIAL_PATH=/sys/devices/soc0/serial_number
+
+serial=$(cat "$SERIAL_PATH" 2>/dev/null || true)
+case "$serial" in
+*[!A-Za-z0-9]*) serial="" ;;
+esac
+
+tmp=$(mktemp "$TARGET.XXXXXX")
+if [ -n "$serial" ]; then
+    sed "s|@SERIAL@|$serial|" "$TEMPLATE" >"$tmp"
+else
+    echo "No usable serial number in $SERIAL_PATH, advertising the board without it" >&2
+    sed '/@SERIAL@/d' "$TEMPLATE" >"$tmp"
+fi
+chmod 0644 "$tmp"
+mv "$tmp" "$TARGET"
