@@ -22,13 +22,17 @@ SRC_URI:append:class-target = " \
     file://sudoers-arduino-passwd \
 "
 
-# Separate package for the systemd service, so the daemon can be pulled in
-# (or left out) independently of the arduino-app-cli binary.
-PACKAGES =+ "${PN}-daemon"
+# Separate packages for the systemd service, so the daemon can be pulled in
+# (or left out) independently of the arduino-app-cli binary, and for the helpers and
+# sudoers rules that only App Lab drives, which stay out of an image that has just the cli.
+PACKAGES =+ "${PN}-daemon ${PN}-applab"
 
 SUMMARY:${PN}-daemon = "Arduino App CLI daemon systemd service"
 # arduino-core-minimal creates the arduino user the service runs as.
 RDEPENDS:${PN}-daemon = "${PN} arduino-core-minimal"
+
+SUMMARY:${PN}-applab = "Helpers and sudoers rules App Lab drives through the Arduino App CLI"
+RDEPENDS:${PN}-applab = "${PN} arduino-core-minimal bash kbd kbd-keymaps shadow sudo systemd systemd-vconsole-setup"
 
 SYSTEMD_PACKAGES = "${PN}-daemon"
 SYSTEMD_SERVICE:${PN}-daemon = "arduino-app-cli.service"
@@ -89,7 +93,7 @@ do_install:append:class-target() {
     install -m 0440 ${UNPACKDIR}/sudoers-arduino-passwd ${D}${sysconfdir}/sudoers.d/zz-arduino-passwd
 }
 
-FILES:${PN}:append:class-target = " \
+FILES:${PN}-applab = " \
     ${bindir}/arduino-passwd \
     ${bindir}/arduino-set-keyboard-layout \
     ${sysconfdir}/sudoers.d/zz-arduino-keyboard \
@@ -103,7 +107,7 @@ RDEPENDS:${PN} += " \
 
 # The platform it uploads with and the arduino user it runs as.
 RDEPENDS:${PN}:append = " arduino-core-minimal"
-RDEPENDS:${PN}:append:class-target = " bash kbd kbd-keymaps shadow sudo systemd systemd-vconsole-setup"
+RDEPENDS:${PN}:append:class-target = " shadow sudo systemd"
 
 # Not strictly necessary for now
 #RDEPENDS:${PN} += " arduino-cloud-connector"

@@ -10,4 +10,5 @@ inherit packagegroup
 
 RDEPENDS:${PN} = " \
     arduino-app-cli-daemon \
+    arduino-app-cli-applab \
 "
