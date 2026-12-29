@@ -5,7 +5,7 @@ LICENSE = "MIT"
 
 require recipes-support/images/arduino-container-image.bb
 
-# Arduino App CLI orchestrator (arduino-app-cli-daemon pulls in arduino-app-cli)
+# Everything App Lab needs on the board (App CLI orchestrator and its configuration helpers)
 CORE_IMAGE_EXTRA_INSTALL += " \
-    arduino-app-cli-daemon \
+    packagegroup-arduino-applab \
 "
