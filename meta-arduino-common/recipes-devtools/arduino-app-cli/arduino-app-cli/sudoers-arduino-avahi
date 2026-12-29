@@ -1,0 +1,1 @@
+arduino ALL=(root) NOPASSWD: /usr/bin/systemctl stop avahi-daemon, /usr/bin/systemctl start avahi-daemon
