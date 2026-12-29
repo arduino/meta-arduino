@@ -81,21 +81,22 @@ do_install() {
     install -m 0755 ${S}/arduino-app-cli ${D}${bindir}/arduino-app-cli
 }
 
+# App Lab runs the keyboard layout helper by its /usr/local/bin path, so it is installed there.
 do_install:append:class-target() {
     install -d ${D}${systemd_system_unitdir}
     install -m 0644 ${UNPACKDIR}/arduino-app-cli.service ${D}${systemd_system_unitdir}/
 
-    install -d ${D}${bindir}
+    install -d ${D}${bindir} ${D}${prefix}/local/bin
     install -d -m 0750 ${D}${sysconfdir}/sudoers.d
     install -m 0755 ${UNPACKDIR}/arduino-passwd ${D}${bindir}/
-    install -m 0755 ${UNPACKDIR}/arduino-set-keyboard-layout ${D}${bindir}/
+    install -m 0755 ${UNPACKDIR}/arduino-set-keyboard-layout ${D}${prefix}/local/bin/
     install -m 0440 ${UNPACKDIR}/sudoers-arduino-keyboard ${D}${sysconfdir}/sudoers.d/zz-arduino-keyboard
     install -m 0440 ${UNPACKDIR}/sudoers-arduino-passwd ${D}${sysconfdir}/sudoers.d/zz-arduino-passwd
 }
 
 FILES:${PN}-applab = " \
     ${bindir}/arduino-passwd \
-    ${bindir}/arduino-set-keyboard-layout \
+    ${prefix}/local/bin/arduino-set-keyboard-layout \
     ${sysconfdir}/sudoers.d/zz-arduino-keyboard \
     ${sysconfdir}/sudoers.d/zz-arduino-passwd \
 "
