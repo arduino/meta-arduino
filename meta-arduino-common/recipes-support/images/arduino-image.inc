@@ -84,6 +84,19 @@ arduino_user_setup() {
 
 ROOTFS_POSTPROCESS_COMMAND += "arduino_user_setup"
 
+# /etc/buildinfo identifies the build: BUILD_ID=<YYYYMMDD>-<os-release BUILD_ID>
+write_buildinfo() {
+    build_id=$(sed -n 's/^BUILD_ID=//p' ${IMAGE_ROOTFS}${sysconfdir}/os-release | tr -d '"')
+    if [ -z "$build_id" ]; then
+        bbnote "BUILD_ID not found in ${sysconfdir}/os-release, skipping ${sysconfdir}/buildinfo"
+        return
+    fi
+
+    printf 'BUILD_ID=%s-%s\n' "${DATE}" "$build_id" > ${IMAGE_ROOTFS}${sysconfdir}/buildinfo
+}
+
+ROOTFS_POSTPROCESS_COMMAND += "write_buildinfo"
+
 fakeroot add_custom_sudoers () {
     # Enable sudo group for arduino user
     install -d -m 0755 ${IMAGE_ROOTFS}${sysconfdir}/sudoers.d
