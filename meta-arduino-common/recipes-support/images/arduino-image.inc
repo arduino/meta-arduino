@@ -54,12 +54,6 @@ CORE_IMAGE_EXTRA_INSTALL += " \
 inherit extrausers
 EXTRA_USERS_PARAMS = "usermod -p '' root;"
 
-# Arduino's 20-gpiod.rules hands /dev/gpiochip* to the gpiod group, which therefore has
-# to exist.
-EXTRA_USERS_PARAMS += " \
-    groupadd -r gpiod; \
-"
-
 # Install GPIO device permissions on supported Qualcomm boards
 CORE_IMAGE_EXTRA_INSTALL:append:monza = " udev-rules-arduino"
 CORE_IMAGE_EXTRA_INSTALL:append:imola = " udev-rules-arduino"
