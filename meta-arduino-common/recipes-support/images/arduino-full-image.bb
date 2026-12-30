@@ -23,9 +23,10 @@ arduino_user_setup() {
 
     export PSEUDO="${FAKEROOTENV} ${STAGING_DIR_NATIVE}${bindir}/pseudo"
     perform_usermod "${IMAGE_ROOTFS}" "--prefix ${IMAGE_ROOTFS} -p '' -a -G audio,sudo,users,plugdev,dialout,video,input,render,adm ${ARDUINO-USER}"
-    # These groups are created by the package that needs them (docker, udev-rules-arduino),
+    # These groups are created by the package that needs them (docker, udev-rules-arduino,
+    # polkit-group-rule-network, which lets App Lab drive NetworkManager with nmcli),
     # when the image has it.
-    for group in docker gpiod; do
+    for group in docker gpiod network; do
         if grep -q "^$group:" ${IMAGE_ROOTFS}${sysconfdir}/group; then
             perform_usermod "${IMAGE_ROOTFS}" "--prefix ${IMAGE_ROOTFS} -a -G $group ${ARDUINO-USER}"
         fi
