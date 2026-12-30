@@ -118,7 +118,9 @@ Note on updating dependencies: The repository includes committed `.lock.yml` fil
 
 ### Device access on QCom images
 
-The `arduino` user is a member of the `gpiod` group (alongside `audio`, `sudo`, `video`, `input`, `render` and others), created in `arduino-image.inc`. The `udev-rules-arduino` recipe (`meta-arduino-qcom`, installed on `imola` and `monza`) ships these rules into `/usr/lib/udev/rules.d`:
+The `arduino` user is created by `arduino-core-minimal`, which only the App Lab support pulls in (`packagegroup-arduino-applab`, installed by `arduino-full-image`). So `arduino-console-image` and `arduino-container-image` have no such user, and `arduino-image.inc` does not deal with it: `arduino-full-image` adds the user to its groups (`audio`, `sudo`, `video`, `input`, `render`, `gpiod`, `network`, `docker` and others). To leave all of the App Lab support out of an image, do not install `packagegroup-arduino-applab`.
+
+The `udev-rules-arduino` recipe (`meta-arduino-qcom`, installed on `imola` and `monza` through `packagegroup-arduino-applab`) creates the `gpiod` group and ships these rules into `/usr/lib/udev/rules.d`:
 
 | Rule | Effect |
 |---|---|
