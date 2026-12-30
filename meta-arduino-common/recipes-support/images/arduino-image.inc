@@ -54,10 +54,6 @@ CORE_IMAGE_EXTRA_INSTALL += " \
 inherit extrausers
 EXTRA_USERS_PARAMS = "usermod -p '' root;"
 
-# Install GPIO device permissions on supported Qualcomm boards
-CORE_IMAGE_EXTRA_INSTALL:append:monza = " udev-rules-arduino"
-CORE_IMAGE_EXTRA_INSTALL:append:imola = " udev-rules-arduino"
-
 fakeroot add_custom_sudoers () {
     # Enable sudo group for arduino user
     install -d -m 0755 ${IMAGE_ROOTFS}${sysconfdir}/sudoers.d

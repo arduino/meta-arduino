@@ -8,9 +8,13 @@ LICENSE = "MIT"
 
 inherit packagegroup
 
+# udev-rules-arduino is machine specific
+PACKAGE_ARCH = "${MACHINE_ARCH}"
+
 RDEPENDS:${PN} = " \
     arduino-app-cli-daemon \
     arduino-app-cli-applab \
     arduino-avahi-service \
     arduino-usb-gadget-adbd-arduino-user \
+    udev-rules-arduino \
 "
