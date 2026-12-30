@@ -1,1 +1,1 @@
-arduino ALL=(root) NOPASSWD: /usr/bin/arduino-set-keyboard-layout *
+arduino ALL=(root) NOPASSWD: /usr/local/bin/arduino-set-keyboard-layout *
