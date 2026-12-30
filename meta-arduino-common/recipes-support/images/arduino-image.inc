@@ -60,29 +60,9 @@ EXTRA_USERS_PARAMS += " \
     groupadd -r gpiod; \
 "
 
-ARDUINO-USER = "arduino"
-
 # Install GPIO device permissions on supported Qualcomm boards
 CORE_IMAGE_EXTRA_INSTALL:append:monza = " udev-rules-arduino"
 CORE_IMAGE_EXTRA_INSTALL:append:imola = " udev-rules-arduino"
-
-# The arduino user is created by the packages that need it (arduino-core-minimal), so an
-# image has it only when it installs one of them. The groups, the empty password and the
-# home permissions are the policy of the image: they are set on the user if it is there.
-arduino_user_setup() {
-    if ! grep -q '^${ARDUINO-USER}:' ${IMAGE_ROOTFS}${sysconfdir}/passwd; then
-        return
-    fi
-
-    export PSEUDO="${FAKEROOTENV} ${STAGING_DIR_NATIVE}${bindir}/pseudo"
-    perform_usermod "${IMAGE_ROOTFS}" "--prefix ${IMAGE_ROOTFS} -p '' -a -G audio,sudo,users,plugdev,gpiod,dialout,video,input,render,adm ${ARDUINO-USER}"
-    # The docker group is created by the docker package, when the image has it.
-    if grep -q '^docker:' ${IMAGE_ROOTFS}${sysconfdir}/group; then
-        perform_usermod "${IMAGE_ROOTFS}" "--prefix ${IMAGE_ROOTFS} -a -G docker ${ARDUINO-USER}"
-    fi
-}
-
-ROOTFS_POSTPROCESS_COMMAND += "arduino_user_setup"
 
 fakeroot add_custom_sudoers () {
     # Enable sudo group for arduino user
